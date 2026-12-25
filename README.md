@@ -87,7 +87,7 @@ run.bat                              One-click run on Windows
 python triage.py
 ```
 
-On Windows, double-click `run.bat`. The output is `report.html`, laid out like a Zendesk agent screen: ticket fields on the left, the conversation and internal note in the middle, each step of the decision on the right. **As it arrived** shows the same ticket before triage. **New ticket** sorts a ticket you type, in the browser, with the baseline engine.
+On Windows, double-click `run.bat`. The output is `report.html`, laid out like a Zendesk agent screen: ticket fields on the left, the conversation and internal note in the middle, each step of the decision on the right. **As it arrived** shows the same ticket before triage, and **Play** runs the decision one step at a time. Each field has a confidence label and can be accepted or changed. The **Decision log** lists what the tool chose and what a person changed, and downloads as CSV. **New ticket** sorts a ticket you type, in the browser, with the baseline engine.
 
 **Gemini engine**
 
@@ -118,6 +118,6 @@ To write to real systems, connect your accounts, enable the last two steps and a
 ## Roadmap
 
 1. Score Gemini on the test set and compare it with the baseline
-2. Record agent corrections and report confused pairs of dispositions
+2. Store the decision log outside the demo page and report which issue types are confused with each other
 3. Mask personal data before the model call
 4. Prevent duplicate notes when a ticket is processed twice
