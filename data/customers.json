@@ -1,0 +1,22 @@
+{
+  "maple@example.com": {
+    "company": "Maple Retail (made up)",
+    "data_product": "Utility Portal"
+  },
+  "harbor@example.com": {
+    "company": "Harbor Foods (made up)",
+    "data_product": "Utility Data Feed"
+  },
+  "cedar@example.com": {
+    "company": "Cedar Hotels (made up)",
+    "data_product": "Utility Portal"
+  },
+  "sunrise@example.com": {
+    "company": "Sunrise Solar (made up)",
+    "data_product": null
+  },
+  "orbit@example.com": {
+    "company": "Orbit EV (made up)",
+    "data_product": null
+  }
+}

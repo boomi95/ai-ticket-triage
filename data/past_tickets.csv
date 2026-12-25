@@ -1,0 +1,65 @@
+disposition,text
+missing_bill,We have not received the June bill for two stores
+missing_bill,Invoice for account 1182 did not arrive this month
+missing_bill,Latest statement is not showing for our downtown site
+missing_bill,Still waiting for the August electricity bill
+history_gap,There is a gap between March and July last year
+history_gap,"We only see data from 2025, please load older months"
+history_gap,Backfill needed for the previous two years
+history_gap,Several past months are blank for our sites
+account_missing,One of our accounts is not visible in the list
+account_missing,Account 7731 cannot be found in the portal
+account_missing,Two accounts at the same address but only one shows
+account_missing,We sent 40 accounts and only 38 appear
+credential_failure,The utility site says our password is wrong
+credential_failure,"Connection failed, locked after too many attempts"
+credential_failure,We changed the login last week and data stopped
+credential_failure,Verification code is asked when we connect
+template_defect,The total amount extracted does not match the PDF
+template_defect,Usage on the bill is 400 but your data shows 4000
+template_defect,Due date is captured as the bill date
+template_defect,Tax value is read from the wrong line
+template_change,Can you also capture the meter multiplier from the bill
+template_change,Please add the demand charge as a new field
+template_change,The provider changed its bill format this month
+template_change,We need the late fee in a separate column
+quality_history,Values for all of last year are wrong and need correction
+quality_history,Please reprocess the old records with corrected usage
+quality_history,Historical consumption is doubled from January to June
+quality_history,Past charges were restated by the provider
+adapter_fix,Downloads fail for every account with this provider
+adapter_fix,The provider redesigned its website and nothing is collected
+adapter_fix,Connector error for one utility since Monday
+adapter_fix,All accounts of the same provider stopped updating
+onboarding,We want to add 25 new sites from next month
+onboarding,Please set up our new warehouse accounts
+onboarding,Attached is the list of accounts to onboard
+onboarding,How do we start service for a new location
+account_number_change,The utility gave us a new account number
+account_number_change,Our account number changed from 5512 to 88120
+account_number_change,Old number was replaced after the system upgrade
+account_number_change,Please update the account number for this site
+provider_name_change,Our gas supplier was renamed after a merger
+provider_name_change,The utility company has a new name on the bill
+provider_name_change,Provider name should be updated to the merged company
+provider_name_change,We switched and the supplier name is still the old one
+status_change,"Please deactivate this account, the site was sold"
+status_change,Mark the account as closed from 31 May
+status_change,Reactivate the account we stopped last year
+status_change,"This store has shut, stop collecting its data"
+tariff_correction,Rate returned is lower than on the utility website
+tariff_correction,The new prices started on 1 July but we still get old ones
+tariff_correction,Peak price per kWh is wrong for this plan
+tariff_correction,Time of use hours look outdated
+tariff_addition,The EV rate plan is not available in your list
+tariff_addition,Please add the new commercial tariff for this utility
+tariff_addition,We cannot find a rate plan for this small utility
+tariff_addition,Can you include the green energy tariff
+nem_change,Net metering rules changed for solar customers
+nem_change,Export rate for solar is not correct
+nem_change,NEM version is missing for this utility
+nem_change,Solar credit calculation uses the old buyback value
+zipcode_addition,Zip code 00012 returns no utility
+zipcode_addition,Please add this zip code to the coverage
+zipcode_addition,Wrong utility is shown for our postcode
+zipcode_addition,Location is not mapped to any provider

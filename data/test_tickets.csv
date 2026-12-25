@@ -1,0 +1,35 @@
+id,requester,subject,description,correct_disposition,correct_urgency
+T01,harbor@example.com,September bill not here,"Hi team, our September bill for the bakery has not come through. We need it urgently for month end.",missing_bill,High
+T02,cedar@example.com,Nothing arrived for October,We normally get this on the 5th. It is the 12th and nothing has arrived.,missing_bill,Normal
+T03,cedar@example.com,Months absent from 2024,"Everything from February to June 2024 is absent, the recent months look fine.",history_gap,Normal
+T04,maple@example.com,Hole in our data,"There is a hole between last April and last August. Our director is asking, please escalate.",history_gap,High
+T05,harbor@example.com,Cannot see one account,"Our lake road account does not appear anywhere, though we sent it to you.",account_missing,Normal
+T06,maple@example.com,Site absent,Store 21 is not in the account list at all.,account_missing,Normal
+T07,harbor@example.com,Cannot connect provider,"It says the username or password is invalid, though we did not change it.",credential_failure,Normal
+T08,cedar@example.com,Access problem,We are locked out of the utility login and blocked from closing accounts today.,credential_failure,High
+T09,cedar@example.com,Numbers look off,The March usage in your file is twice what the PDF bill says.,template_defect,Normal
+T10,harbor@example.com,Wrong amount,The tax amount was picked up as the total. Our payment is due tomorrow.,template_defect,High
+T11,harbor@example.com,One more field,Could you start capturing the power factor from the bill as an extra column?,template_change,Normal
+T12,maple@example.com,Bill looks different now,"The utility has a new bill layout from this month, please update your side.",template_change,Normal
+T13,cedar@example.com,Old figures need fixing,Consumption for the whole of 2025 is incorrect. Please correct the old records.,quality_history,Normal
+T14,maple@example.com,Restate last year,Past values are wrong for six months and our ESG report uses them.,quality_history,Normal
+T15,harbor@example.com,One utility stopped,Since Monday nothing is collected for any account with this provider. Their website is new. Critical for us.,adapter_fix,High
+T16,cedar@example.com,"Same provider, all sites","All our sites with one utility have failed downloads, the logins are fine.",adapter_fix,Normal
+T17,harbor@example.com,New stores,We are opening 12 new stores and want them set up before March.,onboarding,Normal
+T18,cedar@example.com,Adding locations,Sharing the list of new hotel accounts to add.,onboarding,Normal
+T19,cedar@example.com,New number,The utility renumbered us. The new account number is on the attached bill.,account_number_change,Normal
+T20,maple@example.com,Number replaced,Our old account number has been replaced by a longer one.,account_number_change,Normal
+T21,harbor@example.com,Supplier merger,Our electricity supplier merged and has a new company name.,provider_name_change,Normal
+T22,cedar@example.com,Name on the bill,"The provider is now called something else, please rename it.",provider_name_change,Normal
+T23,harbor@example.com,Shop closed,"We sold this shop, please make the account inactive.",status_change,Normal
+T24,maple@example.com,Stop collecting,Store 9 has shut. Close the account from 30 June.,status_change,Normal
+T25,sunrise@example.com,Old price,Your price for the evening peak is different from the one published by the utility.,tariff_correction,Normal
+T26,orbit@example.com,Customers quoted wrongly,The rate is wrong and we are quoting customers wrongly.,tariff_correction,High
+T27,orbit@example.com,Plan not in the list,We need the overnight EV tariff and it is not available.,tariff_addition,Normal
+T28,sunrise@example.com,Small utility,Could you add the rate plans for a small town utility?,tariff_addition,Normal
+T29,sunrise@example.com,Solar export,The export credit for new solar homes changed in April.,nem_change,Normal
+T30,sunrise@example.com,Net metering update,The utility moved to a new net metering version. Our quotes are blocked.,nem_change,High
+T31,orbit@example.com,No result for a location,Nothing is returned for zip code 00045.,zipcode_addition,Normal
+T32,cedar@example.com,Water usage unit,The water bill is in gallons but your file shows ounces.,template_defect,Normal
+T33,harbor@example.com,Charge not captured,The fuel surcharge line on the bill was missed in the data we received.,template_defect,Normal
+T34,sunrise@example.com,Postcode not covered,Please add the postcode for our new sales area.,zipcode_addition,Normal
