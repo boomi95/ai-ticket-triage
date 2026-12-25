@@ -1,115 +1,179 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI ticket triage</title><style>
+<title>AI ticket triage demo</title><style>
 *{box-sizing:border-box}
-:root{--ink:#14213d;--soft:#55646f;--line:#d8e0e3;--bg:#f3f6f7;--teal:#0e7c7b;--blue:#2f62d9;--red:#b3263e;--amber:#8f4e00}
-body{margin:0;font:15px/1.5 Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
-button,input,textarea,select{font:inherit;color:inherit}
-:focus-visible{outline:3px solid #7fa6ff;outline-offset:1px}
-header{background:var(--ink);color:#fff;padding:14px 24px;display:flex;gap:8px 28px;align-items:center;flex-wrap:wrap}
-h1{font-size:19px;margin:0}header p{margin:0;color:#c6d2e2;font-size:14px}
-.score{margin-left:auto;display:flex;gap:22px;font-size:14px;color:#c6d2e2;flex-wrap:wrap}.score b{color:#fff;font-size:16px;margin-right:4px}
-main{display:grid;grid-template-columns:300px minmax(300px,1fr) minmax(380px,1.25fr);height:calc(100vh - 60px);min-height:640px}
-section{overflow:auto;padding:18px 20px;border-right:1px solid var(--line)}
-.queue{padding:0;background:#fff}.bar{position:sticky;top:0;background:#fff;padding:14px 16px;border-bottom:1px solid var(--line);display:flex;gap:8px}
-.bar select{flex:1;min-width:0;padding:7px;border:1px solid var(--line);border-radius:7px;background:#fff}
-.main{background:var(--teal);color:#fff;border:0;border-radius:7px;padding:8px 14px;font-weight:600;cursor:pointer}
-.row{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-left:4px solid transparent;padding:10px 14px;cursor:pointer}
-.row:hover{background:#f6f9f9}.row[aria-current=true]{background:#e6f3f2;border-left-color:var(--teal)}
-.row b{display:block}.row span{font-size:13px;color:var(--soft)}.row em{font-style:normal;font-weight:600;color:var(--red)}
-h2{font-size:14px;margin:0 0 10px;color:var(--soft);font-weight:600}h3{font-size:20px;line-height:1.3;margin:0 0 2px}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:18px}
-.meta{color:var(--soft);font-size:14px;margin:0 0 12px}.blank{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.blank span{border:1px dashed #c98a94;color:var(--red);border-radius:6px;padding:2px 9px;font-size:13px}
-dl{display:grid;grid-template-columns:92px 1fr;gap:7px 10px;margin:0}dt{color:var(--soft)}dd{margin:0;font-weight:600}
-.note{border-left:5px solid #e3b341;background:#fffaf0}.high{color:var(--red)}
-.slack{font:13px/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;margin:0}
-details{margin-top:12px}summary{cursor:pointer;font-weight:600}ol{margin:8px 0;padding-left:20px}
-.step{position:relative;padding:0 0 20px 40px}.step::before{content:attr(data-n);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--c,var(--ink));color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
-.step:not(:last-of-type)::after{content:"";position:absolute;left:12px;top:30px;bottom:4px;width:2px;background:var(--line)}
-.step h4{margin:0 0 6px;font-size:16px;line-height:26px}.step p{margin:0 0 6px}.ai{--c:var(--blue)}.rule{--c:var(--teal)}
-.kind{font-size:12px;font-weight:600;color:var(--c);border:1px solid var(--c);border-radius:5px;padding:1px 7px;margin-left:8px;vertical-align:1px}
-.fit{display:grid;grid-template-columns:minmax(110px,170px) 1fr 40px;gap:10px;align-items:center;font-size:14px;margin:5px 0}
-.track{height:10px;background:#e6ebee;border-radius:5px;position:relative}.track i{display:block;height:100%;border-radius:5px;background:var(--blue)}
-.gate .track{margin:8px 0 30px;height:12px}.gate i{background:var(--teal)}.gate.low i{background:#d58a1f}
-.mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}.mark span{position:absolute;top:21px;left:-14px;font-size:12px;white-space:nowrap;color:var(--soft)}
-pre{background:var(--ink);color:#dbe6f3;border-radius:9px;padding:12px 14px;font:13px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0}
-.check{border-radius:9px;padding:10px 14px;font-weight:600}.yes{background:#e2f4ea;color:#17603a}.no{background:#fdeaed;color:var(--red)}
-label{display:block;font-weight:600;margin:12px 0 4px}form input,form textarea,form select{width:100%;padding:9px;border:1px solid #b8c4ca;border-radius:7px;background:#fff}form textarea{min-height:120px;resize:vertical}
-form .main{margin-top:14px}.fine{font-size:13px;color:var(--soft)}
-@media(max-width:1080px){main{grid-template-columns:260px 1fr;height:auto}.trace{grid-column:1/-1}.queue{max-height:80vh}}
-@media(max-width:700px){main{display:block}.queue{max-height:280px;border-bottom:1px solid var(--line)}section{border-right:0;padding:16px}.queue{padding:0}.score{margin-left:0}}
-</style></head><body>
-<header><div><h1>AI ticket triage</h1><p>Rebuilt demo. All tickets and customers are made up.</p></div><div class="score" id="score"></div></header>
-<main><section class="queue" aria-label="Ticket queue"><div class="bar"><select id="team" aria-label="Show tickets for"></select><button class="main" id="new">Try your own</button></div><div id="list"></div></section>
-<section id="ticket" aria-label="Ticket and note"></section><section class="trace" id="trace" aria-label="How it was decided"></section></main>
+:root{--ink:#2f3941;--soft:#5c6970;--line:#d8dcde;--pale:#f8f9f9;--rail:#03363d;--green:#1f7a4d;--blue:#1f73b7;--red:#b3261e;--amber:#8a5100}
+body{margin:0;font:14px/1.45 Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:#fff}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #7fb5e6;outline-offset:1px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+#app{display:grid;grid-template:52px 1fr 26px/60px 1fr;height:100vh;min-height:620px}
+.rail{grid-row:1/4;background:var(--rail);display:flex;flex-direction:column;align-items:center}
+.mark{height:52px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px}
+.rail button{width:100%;height:52px;border:0;background:none;color:#b9cdd0}.rail button:hover{color:#fff}.rail button[aria-current=true]{background:#2f6f73;color:#fff}
+.tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{display:flex;align-items:center;border-right:1px solid var(--line);min-width:170px;max-width:230px;border-bottom:3px solid transparent}
+.tab.on{border-bottom-color:var(--green);background:var(--pale)}.tab>button{border:0;background:none;padding:6px 8px 6px 14px;text-align:left;flex:1;min-width:0;height:100%}
+.tab b,.tab span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tab span{font-size:12px;color:var(--soft)}
+.tab .close{flex:none;padding:0 10px}.tab .close svg{width:15px}.add{border:0;background:none;padding:0 18px;white-space:nowrap;color:var(--soft)}
+.foot{font-size:12px;color:var(--soft);padding:4px 16px;border-top:1px solid var(--line);background:var(--pale);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view{min-height:0;overflow:auto}
+.page{max-width:1340px;padding:26px 30px}h1{font-size:22px;margin:0 0 4px}.lead{color:var(--soft);margin:0 0 18px;max-width:70ch}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.filters button{border:1px solid var(--line);background:#fff;border-radius:18px;padding:5px 13px}.filters button[aria-pressed=true]{background:#dcebe3;border-color:var(--green);color:#14522f;font-weight:600}
+table{border-collapse:collapse;width:100%}th{text-align:left;font-size:12px;color:var(--soft);padding:8px 10px;border-bottom:2px solid var(--line)}td{padding:10px;border-bottom:1px solid #e9ebed}
+tbody tr:hover{background:#f3f8fb}td button{border:0;background:none;padding:0;color:var(--blue);font-weight:600;text-align:left}
+.pill{border-radius:4px;padding:1px 7px;font-size:12px;font-weight:700;white-space:nowrap}.open{background:#c72a1c;color:#fff}.solved{background:#68737d;color:#fff}.hi{background:#fdeceb;color:var(--red)}.no{background:#eef0f1;color:#49545c}
+.crumb{display:flex;align-items:center;padding:9px 16px;background:var(--pale);border-bottom:1px solid var(--line);height:52px}
+.crumb>span{border:1px solid var(--line);padding:5px 12px;margin-left:-1px;background:#fff;white-space:nowrap}.crumb>span:first-child{border-radius:5px 0 0 5px}.crumb>span:nth-child(3){background:#e9ebed;border-radius:0 5px 5px 0}
+.switch{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.switch button{border:0;background:#fff;padding:6px 13px;white-space:nowrap}.switch button[aria-pressed=true]{background:var(--rail);color:#fff}
+.desk{display:grid;grid-template-columns:270px minmax(330px,1fr) 372px 50px;height:calc(100% - 52px);min-height:520px}
+.props{background:var(--pale);border-right:1px solid var(--line);padding:16px 18px;overflow:auto}
+.f{margin-bottom:14px}.f>label,.f>b{display:flex;justify-content:space-between;font-weight:600;margin-bottom:4px}.box{border:1px solid var(--line);border-radius:5px;background:#fff;padding:7px 10px;min-height:36px;overflow-wrap:anywhere}
+.box.empty{color:#79858c}.ai{font-size:11px;font-weight:700;color:var(--green);background:#dff1e6;border-radius:4px;padding:0 6px}
+.conv{display:flex;flex-direction:column;min-width:0;min-height:0}.conv h2{font-size:17px;margin:0;padding:13px 18px 2px}.conv>.sub{margin:0;padding:0 18px 11px;color:var(--soft);font-size:13px;border-bottom:1px solid var(--line)}
+.msgs{flex:1;overflow:auto;padding:16px 18px}.msg{display:grid;grid-template-columns:36px 1fr;gap:12px;margin-bottom:18px}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;background:#6b5b95}.av.bot{background:var(--green)}.av.me{background:var(--blue)}
+.who{margin:0 0 3px}.who span{color:var(--soft)}.msg p{margin:0;white-space:pre-line;overflow-wrap:anywhere}.internal{background:#fff7e3;border:1px solid #f0d79a;border-radius:7px;padding:12px 14px}
+dl{display:grid;grid-template-columns:88px 1fr;gap:5px 10px;margin:4px 0 0}dt{color:#6a5a2c}dd{margin:0;font-weight:600}
+.write{border-top:1px solid var(--line);padding:10px 18px}.write.in{background:#fff7e3}.write select{border:0;background:none;font-weight:600;padding:2px 0}.write textarea{display:block;width:100%;height:58px;border:0;background:none;resize:none;margin-top:6px}.write textarea:focus{outline:0}
+.bar{border-top:1px solid var(--line);padding:9px 18px;display:flex;gap:10px;justify-content:space-between;align-items:center}
+.btn{border:1px solid var(--line);background:#fff;border-radius:5px;padding:7px 14px}.dark{background:#1f2a30;border-color:#1f2a30;color:#fff;font-weight:600}
+.side{border-left:1px solid var(--line);overflow:auto;padding:16px 18px}.side h2{font-size:17px;margin:0 0 12px}
+.icons{border-left:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:12px}.icons button{border:0;background:none;width:36px;height:36px;border-radius:6px;color:var(--soft)}.icons button[aria-pressed=true]{background:#cfe1ef;color:#12406b}
+.line{display:flex;gap:12px;margin:10px 0}.line svg{color:var(--soft)}
+.step{position:relative;padding:0 0 18px 36px}.step::before{content:attr(data-n);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--c,#49545c);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.step:not(.last)::after{content:"";position:absolute;left:11px;top:28px;bottom:4px;width:2px;background:var(--line)}.step h3{margin:0 0 4px;font-size:14px;line-height:24px}.step p{margin:0 0 5px}
+.reads{--c:var(--blue)}.rule{--c:var(--green)}.kind{font-size:11px;font-weight:700;color:var(--c);border:1px solid var(--c);border-radius:4px;padding:0 6px;margin-left:7px}
+.fit{display:grid;grid-template-columns:118px 1fr 32px;gap:8px;align-items:center;font-size:13px;margin:5px 0}.track{height:9px;background:#e6e9eb;border-radius:5px;position:relative}.track i{display:block;height:100%;border-radius:5px;background:var(--blue)}
+.gate{margin:7px 0 28px}.gate i{background:var(--green)}.low i{background:#d58a1f}.need{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}.need span{position:absolute;top:19px;left:-14px;font-size:12px;white-space:nowrap;color:var(--soft)}
+.fine{color:var(--soft);font-size:13px}pre{background:#1f2a30;color:#e3eaee;border-radius:6px;padding:10px 12px;font:12px/1.55 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:600}.check{border-radius:6px;padding:9px 12px;font-weight:600}.yes{background:#dff1e6;color:#14522f}.bad{background:#fdeceb;color:var(--red)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:0 0 24px}.tiles div{border:1px solid var(--line);border-radius:7px;padding:14px 16px}.tiles b{display:block;font-size:23px}
+form{max-width:560px}form label{display:block;font-weight:600;margin:14px 0 4px}form input,form select,form textarea{width:100%;border:1px solid #aeb6bb;border-radius:5px;padding:9px;background:#fff}form textarea{height:120px}form .btn{margin-top:16px}
+@media(max-width:1120px){.desk{grid-template-columns:230px 1fr 50px;height:auto}.side{grid-column:1/3;grid-row:2;border-left:0;border-top:1px solid var(--line)}.icons{grid-row:1/3;grid-column:3}.msgs{overflow:visible}}
+@media(max-width:720px){#app{grid-template:52px 1fr auto/46px 1fr}.desk{display:block}.icons{flex-direction:row;padding:8px 16px;border:0;border-top:1px solid var(--line)}.crumb{height:auto;flex-wrap:wrap;gap:8px 0}.crumb>span{overflow:hidden;text-overflow:ellipsis;max-width:150px}.switch{margin-left:0}.props{border-right:0}.foot{white-space:normal}.page{padding:18px 14px}.opt{display:none}.bar{flex-wrap:wrap}}
+</style></head><body><div id="app">
+<nav class="rail" aria-label="Main"><div class="mark" aria-hidden="true">AI</div><button data-go="views" title="Tickets" aria-label="Tickets"></button><button data-go="results" title="Test results" aria-label="Test results"></button></nav>
+<div class="tabs" id="tabs"></div><main id="view"></main>
+<div class="foot">Demo with made-up tickets and customers. The layout follows Zendesk; this page is not made by or linked to Zendesk.</div></div>
 <script>const DATA = /*DATA*/null;</script>
 <script>/*ENGINE*/</script>
 <script>
+const ICONS = {"views": "<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\" /><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11\" />", "results": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" /><path d=\"M18 17V9\" /><path d=\"M13 17V5\" /><path d=\"M8 17v-3\" />", "plus": "<path d=\"M5 12h14\" /><path d=\"M12 5v14\" />", "user": "<circle cx=\"12\" cy=\"8\" r=\"5\" /><path d=\"M20 21a8 8 0 0 0-16 0\" />", "how": "<path d=\"M13 5h8\" /><path d=\"M13 12h8\" /><path d=\"M13 19h8\" /><path d=\"m3 17 2 2 4-4\" /><path d=\"m3 7 2 2 4-4\" />", "book": "<path d=\"M12 5v16\" /><path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\" />", "chat": "<line x1=\"4\" x2=\"20\" y1=\"9\" y2=\"9\" /><line x1=\"4\" x2=\"20\" y1=\"15\" y2=\"15\" /><line x1=\"10\" x2=\"8\" y1=\"3\" y2=\"21\" /><line x1=\"16\" x2=\"14\" y1=\"3\" y2=\"21\" />", "mail": "<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\" /><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\" />", "box": "<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\" /><path d=\"M12 22V12\" /><polyline points=\"3.29 7 12 12 20.71 7\" /><path d=\"m7.5 4.27 9 5.15\" />", "x": "<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />", "ticket": "<path d=\"M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z\" /><path d=\"M13 5v2\" /><path d=\"M13 17v2\" /><path d=\"M13 11v2\" />", "note": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "reply": "<path d=\"M20 18v-2a4 4 0 0 0-4-4H4\" /><path d=\"m9 17-5-5 5-5\" />"};
 const engine = Triage(DATA), $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const svg = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 const title = k => k ? DATA.books[k].title : "Not clear", pct = x => Math.round(x * 100) + "%";
-let current = DATA.results.find(r => !r.by_default) || DATA.results[0], filter = "";
+const urgent = u => `<span class="pill ${u === "High" ? "hi" : "no"}">${u}</span>`;
+const tickets = DATA.results.slice(), state = {}, open = [];
+const get = id => tickets.find(t => t.id === id);
+const st = id => state[id] = state[id] || { solved: false, before: false, panel: "how", mode: "reply", draft: "", msgs: [] };
+let at = "", team = "", own = 0;
 
-$("score").innerHTML = Object.entries(DATA.scores).slice(0, 3).map(([k, v]) => `<span><b>${esc(v)}</b>${esc(k)}</span>`).join("");
-$("team").innerHTML = `<option value="">All ${DATA.results.length} tickets</option>` +
-  [...new Set(DATA.results.map(r => r.assign_to))].sort().map(t => `<option>${esc(t)}</option>`).join("");
-$("team").onchange = e => { filter = e.target.value; list(); };
-$("new").onclick = form;
+document.querySelectorAll(".rail button").forEach(b => { b.innerHTML = svg(b.dataset.go); b.onclick = () => go(b.dataset.go); });
 
-function list() {
-  $("list").innerHTML = DATA.results.filter(r => !filter || r.assign_to === filter).map(r =>
-    `<button class="row" data-id="${r.id}" aria-current="${r === current}"><b>${esc(r.subject)}</b><span>${r.id}, ${esc(r.assign_to)}${r.urgency === "High" ? ", <em>High</em>" : ""}</span></button>`).join("");
+function go(where) {
+  at = where;
+  if (get(where) && !open.includes(where)) { open.push(where); if (open.length > 4) open.shift(); }
+  document.querySelectorAll(".rail button").forEach(b => b.setAttribute("aria-current", b.dataset.go === where));
+  $("tabs").innerHTML = open.map(id => `<div class="tab ${id === at ? "on" : ""}"><button data-tab="${id}"><b>${esc(get(id).subject)}</b><span>#${id}</span></button><button class="close" data-close="${id}" aria-label="Close ${esc(get(id).subject)}">${svg("x")}</button></div>`).join("")
+    + `<button class="add" data-tab="new">${svg("plus")} New ticket</button>`;
+  $("view").scrollTop = 0;
+  ({ views, results, new: compose }[where] || (() => desk(get(where))))();
 }
-$("list").onclick = e => {
-  const b = e.target.closest(".row"); if (!b) return;
-  show(DATA.results.find(r => r.id === b.dataset.id));
+$("tabs").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.tab) return go(b.dataset.tab);
+  open.splice(open.indexOf(b.dataset.close), 1);
+  go(at === b.dataset.close ? open[open.length - 1] || "views" : at);
 };
 
-function show(r) {
-  current = r; list();
-  const b = DATA.books[r.disposition];
-  $("ticket").innerHTML = `<h2>What the customer sent</h2><div class="card"><h3>${esc(r.subject)}</h3><p class="meta">${esc(r.id)}, ${esc(r.company)}</p><p style="margin:0">${esc(r.description)}</p>
-    <div class="blank"><span>Product: blank</span><span>Issue type: blank</span><span>Priority: blank</span></div></div>
-    <h2>What the team sees in Zendesk</h2><div class="card note"><dl><dt>Product</dt><dd>${esc(r.product)}</dd>
-    <dt>Urgency</dt><dd class="${r.urgency === "High" ? "high" : ""}">${r.urgency}</dd><dt>Issue</dt><dd>${esc(r.summary)}</dd>
-    <dt>Issue type</dt><dd>${esc(title(r.disposition))}</dd><dt>Assign to</dt><dd>${esc(r.assign_to)}</dd></dl>
-    ${b ? `<details><summary>Steps from the playbook</summary><ol>${b.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>Ask for: ${esc(b.ask)}</details>` : ""}</div>
-    <h2>What goes to Slack</h2><div class="card"><p class="slack">[${r.urgency}] ${esc(r.id)} | ${esc(r.product)} | ${esc(title(r.disposition))} | ${esc(r.summary)} | Assign to: ${esc(r.assign_to)}</p></div>`;
-  trace(r, b);
+function views() {
+  const teams = [...new Set(tickets.map(t => t.assign_to))].sort(), shown = tickets.filter(t => !team || t.assign_to === team);
+  $("view").innerHTML = `<div class="page"><h1>Tickets</h1><p class="lead">Customers left product, issue type and priority blank on every ticket. The tool filled in the team and urgency you see here.</p>
+    <div class="filters">${["", ...teams].map(t => `<button data-team="${esc(t)}" aria-pressed="${t === team}">${esc(t || "All teams")} (${tickets.filter(x => !t || x.assign_to === t).length})</button>`).join("")}</div>
+    <table><thead><tr><th>Status</th><th>Subject</th><th class="opt">Customer</th><th>Team</th><th class="opt">Issue type</th><th>Urgency</th></tr></thead><tbody>
+    ${shown.map(t => `<tr><td><span class="pill ${st(t.id).solved ? "solved" : "open"}">${st(t.id).solved ? "Solved" : "Open"}</span></td><td><button data-id="${t.id}">${esc(t.subject)}</button></td><td class="opt">${esc(t.company)}</td><td>${esc(t.assign_to)}</td><td class="opt">${esc(title(t.disposition))}</td><td>${urgent(t.urgency)}</td></tr>`).join("")}</tbody></table></div>`;
+  $("view").querySelectorAll("[data-id]").forEach(b => b.onclick = () => go(b.dataset.id));
+  $("view").querySelectorAll("[data-team]").forEach(b => b.onclick = () => { team = b.dataset.team; views(); });
 }
 
-function trace(r, b) {
-  const a = r.answer, own = !r.correct_disposition, low = a.confidence < DATA.clear_from;
-  const top = a.scores && a.scores.length ? a.scores[0][1] : 1;
-  const fits = a.scores ? (a.scores.map(([k, v]) => `<div class="fit"><span>${esc(title(k))}</span><div class="track"><i style="width:${Math.max(2, v / top * 100)}%"></i></div><span>${v.toFixed(2)}</span></div>`).join("") || "<p>No playbook shares any word with this ticket.</p>") : "";
-  const json = JSON.stringify({ disposition: a.disposition, confidence: +a.confidence.toFixed(2), possible: a.possible, summary: a.summary, urgent_reason: a.urgent_reason }, null, 2);
-  const why = !r.disposition ? "The answer could not be read, so Level 0 assigns this ticket by hand."
-    : !r.by_default ? `Clear enough. The best match is used: <b>${esc(title(r.disposition))}</b>.`
-    : `${low ? "Not clear enough" : "The best match does not fit this customer's product"}. The default order is used: <b>${esc(title(r.disposition))}</b> comes first among the possible issues.`;
-  const ok = !own && r.disposition === r.correct_disposition, team = !own && DATA.books[r.correct_disposition].group === r.assign_to;
-  const engineName = own ? "offline word matching" : DATA.mode;
-  $("trace").innerHTML = `<h2>How it was decided</h2>
-  <div class="step" data-n="1"><h4>Ticket and customer record</h4><p>${esc(r.company)} uses <b>${esc((DATA.customers[r.requester] || {}).data_product || (DATA.customers[r.requester] ? "Tariff only" : "an unknown product"))}</b>.</p></div>
-  <div class="step ai" data-n="2"><h4>Match with the 16 playbooks<span class="kind">Reads</span></h4><p class="fine">Engine: ${esc(engineName)}</p>${fits}
-    <details><summary>Answer passed to the rules</summary><pre>${esc(json)}</pre></details></div>
-  <div class="step rule" data-n="3"><h4>Is it sure enough of the team?<span class="kind">Rule</span></h4><div class="gate ${low ? "low" : ""}"><b>${pct(a.confidence)}</b>
-    <div class="track"><i style="width:${pct(a.confidence)}"></i><div class="mark" style="left:${pct(DATA.clear_from)}"><span>needs ${pct(DATA.clear_from)}</span></div></div></div><p>${why}</p></div>
-  <div class="step rule" data-n="4"><h4>Pick the team<span class="kind">Rule</span></h4><p>${esc(title(r.disposition))} belongs to <b>${esc(r.assign_to)}</b>.</p></div>
-  <div class="step rule" data-n="5"><h4>Set the urgency<span class="kind">Rule</span></h4><p><b class="${r.urgency === "High" ? "high" : ""}">${r.urgency}</b>${r.reasons.length ? ": " + esc(r.reasons.join("; ")) : ": no urgent words in the description"}.</p></div>
-  ${own ? "" : `<p class="check ${team ? "yes" : "no"}">${ok ? "Correct team and issue type" : team ? `Correct team, wrong issue type. Should be ${esc(title(r.correct_disposition))}` : `Wrong team. Should be ${esc(title(r.correct_disposition))}, ${esc(DATA.books[r.correct_disposition].group)}`}${r.urgency !== r.correct_urgency ? `. Urgency should be ${r.correct_urgency}` : ""}</p>`}`;
+function results() {
+  const miss = DATA.results.filter(r => r.disposition !== r.correct_disposition || r.urgency !== r.correct_urgency);
+  $("view").innerHTML = `<div class="page"><h1>Test results</h1><p class="lead">${DATA.results.length} made-up tickets with known answers. Engine: ${esc(DATA.mode)}.</p>
+    <div class="tiles">${Object.entries(DATA.scores).slice(0, 3).map(([k, v]) => `<div><b>${esc(v)}</b>${esc(k)}</div>`).join("")}</div>
+    <h1 style="font-size:17px">Tickets it got wrong</h1><table><thead><tr><th>Subject</th><th>Given</th><th>Should be</th></tr></thead><tbody>${miss.map(r => {
+      const type = r.disposition !== r.correct_disposition, b = DATA.books[r.correct_disposition];
+      return `<tr><td><button data-id="${r.id}">${esc(r.subject)}</button></td><td>${type ? `${esc(title(r.disposition))}, ${esc(r.assign_to)}` : `${r.urgency} urgency`}</td><td>${type ? `${esc(b.title)}, ${esc(b.group)}` : `${r.correct_urgency} urgency`}</td></tr>`;
+    }).join("")}</tbody></table></div>`;
+  $("view").querySelectorAll("[data-id]").forEach(b => b.onclick = () => go(b.dataset.id));
 }
 
-function form() {
-  current = null; list();
-  $("ticket").innerHTML = `<h2>Write a ticket as a customer</h2><form class="card"><label for="who" style="margin-top:0">Customer</label><select id="who">${Object.entries(DATA.customers).map(([k, c]) => `<option value="${esc(k)}">${esc(c.company)}: ${esc(c.data_product || "Tariff only")}</option>`).join("")}</select>
+function compose() {
+  $("view").innerHTML = `<div class="page"><h1>New ticket</h1><p class="lead">Write a ticket as a customer and see where it goes. It runs in your browser with word matching, not an AI model. Nothing is sent anywhere.</p><form>
+    <label for="who">Customer</label><select id="who">${Object.entries(DATA.customers).map(([k, c]) => `<option value="${esc(k)}">${esc(c.company)}: ${esc(c.data_product || "Tariff only")}</option>`).join("")}</select>
     <label for="sub">Subject</label><input id="sub" required value="Usage looks wrong"><label for="des">Description</label><textarea id="des" required>The bill says 400 units but your file shows 4000. We are blocked on our month-end report.</textarea>
-    <button class="main">Sort this ticket</button><p class="fine">This runs in your browser with word matching, not an AI model. Nothing is sent anywhere.</p></form>`;
-  $("trace").innerHTML = `<h2>How it was decided</h2><p>Sort the ticket to see each step here.</p>`;
-  $("ticket").querySelector("form").onsubmit = e => {
+    <button class="btn dark">Submit ticket</button></form></div>`;
+  $("view").querySelector("form").onsubmit = e => {
     e.preventDefault();
-    show(engine.run({ id: "Your ticket", requester: $("who").value, subject: $("sub").value.trim(), description: $("des").value.trim() }));
+    const t = engine.run({ id: "N" + ++own, requester: $("who").value, subject: $("sub").value.trim(), description: $("des").value.trim() });
+    t.mine = true; tickets.unshift(t); go(t.id);
   };
 }
-show(current);
+
+const field = (name, value, ai) => `<div class="f"><b>${name}${ai && value ? '<span class="ai">AI</span>' : ""}</b><div class="box ${value ? "" : "empty"}">${value ? esc(value) : "Blank"}</div></div>`;
+const initials = s => s.split(" ").slice(0, 2).map(w => w[0]).join("");
+const msg = (cls, av, who, how, body, internal) => `<div class="msg"><div class="av ${cls}">${esc(av)}</div><div class="${internal ? "internal" : ""}"><p class="who"><b>${esc(who)}</b> <span>${how}</span></p>${body}</div></div>`;
+
+function desk(r) {
+  const s = st(r.id), b = DATA.books[r.disposition], on = !s.before;
+  const note = `<dl><dt>Product</dt><dd>${esc(r.product)}</dd><dt>Urgency</dt><dd>${r.urgency}${r.reasons.length ? ` (${esc(r.reasons.join("; "))})` : ""}</dd><dt>Issue</dt><dd>${esc(r.summary)}</dd><dt>Issue type</dt><dd>${esc(title(r.disposition))}</dd><dt>Assign to</dt><dd>${esc(r.assign_to)}</dd></dl>`;
+  $("view").innerHTML = `<div class="crumb"><span>${esc(r.company)}</span><span class="opt">${esc(r.requester)}</span><span><i class="pill ${s.solved ? "solved" : "open"}" style="font-style:normal">${s.solved ? "Solved" : "Open"}</i> Ticket #${r.id}</span>
+      <div class="switch" role="group" aria-label="Compare"><button data-before="1" aria-pressed="${!on}">As it arrived</button><button data-before="" aria-pressed="${on}">After AI triage</button></div></div>
+    <div class="desk"><div class="props">${field("Requester", r.requester)}${field("Assignee group", on ? r.assign_to : "Level 0", on)}
+      ${field("Product", on && r.product, on)}${field("Issue type", on && title(r.disposition), on)}${field("Priority", on && r.urgency, on)}</div>
+    <div class="conv"><h2>${esc(r.subject)}</h2><p class="sub">Via email</p><div class="msgs">
+      ${msg("", initials(r.company), r.requester, "to Support", `<p>${esc(r.description)}</p>`)}
+      ${on ? msg("bot", "AI", "Triage bot", "Internal note", note, true) : ""}
+      ${s.msgs.map(m => msg("me", "You", "You", m.mode === "note" ? "Internal note" : "Public reply", `<p>${esc(m.text)}</p>`, m.mode === "note")).join("")}</div>
+      <div class="write ${s.mode === "note" ? "in" : ""}"><select id="mode" aria-label="Reply type"><option value="reply">Public reply</option><option value="note" ${s.mode === "note" ? "selected" : ""}>Internal note</option></select>
+        <textarea id="draft" aria-label="Your message" placeholder="Type a message">${esc(s.draft)}</textarea></div>
+      <div class="bar"><button class="btn" id="macro" ${b ? "" : "disabled"}>Apply macro: ask for details</button><span><button class="btn" id="send">Send</button> <button class="btn dark" id="solve">${s.solved ? "Reopen" : "Submit as solved"}</button></span></div></div>
+    <aside class="side">${panels[s.panel](r, b, on)}</aside>
+    <div class="icons" role="group" aria-label="Side panel">${[["how", "how", "How it was decided"], ["customer", "user", "Customer"], ["book", "book", "Playbook"], ["slack", "chat", "Slack message"]].map(([p, i, t]) => `<button data-panel="${p}" title="${t}" aria-label="${t}" aria-pressed="${s.panel === p}">${svg(i)}</button>`).join("")}</div></div>`;
+  const v = $("view"), redo = () => desk(r);
+  v.querySelectorAll("[data-before]").forEach(x => x.onclick = () => { s.before = !!x.dataset.before; redo(); });
+  v.querySelectorAll("[data-panel]").forEach(x => x.onclick = () => { s.panel = x.dataset.panel; redo(); });
+  $("draft").oninput = e => s.draft = e.target.value;
+  $("mode").onchange = e => { s.mode = e.target.value; redo(); };
+  $("macro").onclick = () => { s.mode = "reply"; s.draft = `Hi, thank you for writing to us. To help you faster, could you please share: ${b.ask.charAt(0).toLowerCase() + b.ask.slice(1)}?`; redo(); };
+  $("send").onclick = () => { if (!s.draft.trim()) return $("draft").focus(); s.msgs.push({ mode: s.mode, text: s.draft.trim() }); s.draft = ""; redo(); v.querySelector(".msgs").scrollTop = 1e6; };
+  $("solve").onclick = () => { s.solved = !s.solved; redo(); };
+}
+
+const wait = "<p>The ticket has just arrived. Level 0 would have to read it and pick a team by hand.</p>";
+const panels = {
+  customer: r => { const c = DATA.customers[r.requester]; return `<h2>${esc(r.company)}</h2><div class="line">${svg("mail")}${esc(r.requester)}</div><div class="line">${svg("box")}${esc(c ? c.data_product || "Tariff only" : "Product not known")}</div>
+    <h2 style="margin-top:24px">Other tickets</h2>${tickets.filter(t => t.requester === r.requester && t !== r).slice(0, 6).map(t => `<div class="line">${svg("ticket")}${esc(t.subject)}</div>`).join("") || "None"}`; },
+  book: (r, b, on) => !on ? `<h2>Playbook</h2>${wait}` : b ? `<h2>${esc(b.title)}</h2><p><b>What to do</b></p><ol style="padding-left:20px">${b.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol><p><b>Ask the customer for</b><br>${esc(b.ask)}</p>` : "<h2>Playbook</h2><p>No playbook was matched.</p>",
+  slack: (r, b, on) => `<h2>Slack message</h2>${on ? `<p class="fine">Posted in #support-triage</p><pre>[${r.urgency}] ${esc(r.id)} | ${esc(r.product)} | ${esc(title(r.disposition))} | ${esc(r.summary)} | Assign to: ${esc(r.assign_to)}</pre>` : wait}`,
+  how: (r, b, on) => {
+    if (!on) return `<h2>How it was decided</h2>${wait}`;
+    const a = r.answer, low = a.confidence < DATA.clear_from, top = a.scores && a.scores.length ? a.scores[0][1] : 1, c = DATA.customers[r.requester];
+    const why = !r.disposition ? "The answer could not be read, so Level 0 assigns this ticket by hand."
+      : !r.by_default ? `Clear enough. The best match is used: <b>${esc(title(r.disposition))}</b>.`
+      : `${low ? "Not clear enough" : "The best match does not fit this customer's product"}. The default order is used: <b>${esc(title(r.disposition))}</b> comes first among the possible issues.`;
+    const ok = r.disposition === r.correct_disposition, right = !r.mine && DATA.books[r.correct_disposition];
+    return `<h2>How it was decided</h2>
+    <div class="step" data-n="1"><h3>Ticket and customer record</h3><p>${esc(r.company)} uses <b>${esc(c ? c.data_product || "Tariff only" : "an unknown product")}</b>.</p></div>
+    <div class="step reads" data-n="2"><h3>Match with 16 playbooks<span class="kind">Reads</span></h3><p class="fine">Engine: ${esc(r.mine ? "offline word matching" : DATA.mode)}</p>
+      ${a.scores ? a.scores.map(([k, x]) => `<div class="fit"><span>${esc(title(k))}</span><div class="track"><i style="width:${Math.max(2, x / top * 100)}%"></i></div><span>${x.toFixed(2)}</span></div>`).join("") || "<p>No playbook shares any word with this ticket.</p>" : ""}
+      <details><summary>Answer passed to the rules</summary><pre>${esc(JSON.stringify({ disposition: a.disposition, confidence: +a.confidence.toFixed(2), possible: a.possible, summary: a.summary, urgent_reason: a.urgent_reason }, null, 2))}</pre></details></div>
+    <div class="step rule" data-n="3"><h3>Sure enough of the team?<span class="kind">Rule</span></h3><b>${pct(a.confidence)}</b><div class="track gate ${low ? "low" : ""}"><i style="width:${pct(a.confidence)}"></i><div class="need" style="left:${pct(DATA.clear_from)}"><span>needs ${pct(DATA.clear_from)}</span></div></div><p>${why}</p></div>
+    <div class="step rule" data-n="4"><h3>Pick the team<span class="kind">Rule</span></h3><p>${esc(title(r.disposition))} goes to <b>${esc(r.assign_to)}</b>.</p></div>
+    <div class="step rule last" data-n="5"><h3>Set the urgency<span class="kind">Rule</span></h3><p><b>${r.urgency}</b>${r.reasons.length ? ": " + esc(r.reasons.join("; ")) : ": no urgent words in the description"}.</p></div>
+    ${r.mine ? "" : `<p class="check ${right.group === r.assign_to && r.urgency === r.correct_urgency ? "yes" : "bad"}">${ok ? "Correct team and issue type" : right.group === r.assign_to ? `Correct team, wrong issue type. Should be ${esc(right.title)}` : `Wrong team. Should be ${esc(right.title)}, ${esc(right.group)}`}${r.urgency !== r.correct_urgency ? `. Urgency should be ${r.correct_urgency}` : ""}</p>`}`;
+  },
+};
+go("views");
 </script></body></html>

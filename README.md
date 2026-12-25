@@ -87,7 +87,7 @@ run.bat                              One-click run on Windows
 python triage.py
 ```
 
-On Windows, double-click `run.bat`. The output is `report.html`: a ticket queue, the note for each ticket, and each step of the decision. **Try your own** sorts a ticket you type, in the browser, with the baseline engine.
+On Windows, double-click `run.bat`. The output is `report.html`, laid out like a Zendesk agent screen: ticket fields on the left, the conversation and internal note in the middle, each step of the decision on the right. **As it arrived** shows the same ticket before triage. **New ticket** sorts a ticket you type, in the browser, with the baseline engine.
 
 **Gemini engine**
 
