@@ -13,6 +13,8 @@ LLM-based classification and routing for support tickets, built on n8n, Gemini, 
 
 ## The problem in one picture
 
+![Demo page: ticket fields with confidence labels, the internal note and the five decision steps](docs/images/demo.png)
+
 ![Current process and where it fails](docs/images/current-process.png)
 
 ## Architecture
