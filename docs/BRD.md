@@ -67,7 +67,7 @@ The solution is an event-driven workflow in n8n. It gives the ticket, the custom
 | US-3 | Tariff analyst | tariff issues separated from billing data issues | they do not wait in another team's queue |
 | US-4 | Support manager | tickets described as urgent flagged with the reason | I can step in before an escalation |
 | US-5 | Playbook owner | to change the guidance in a document | routing improves without editing the workflow |
-| US-6 | Level 0 agent | to see which suggestions are uncertain and correct them in one step | I spend my time on the doubtful tickets |
+| US-6 | Level 0 agent | to see which suggestions are uncertain | I check the doubtful tickets first |
 
 ## 5. Functional requirements
 
@@ -82,9 +82,9 @@ The solution is an event-driven workflow in n8n. It gives the ticket, the custom
 | FR-7 | Post the same summary to Slack | One message per ticket | Should | Live |
 | FR-8 | Map the disposition to an owning team | Each disposition has exactly one team | Must | Live |
 | FR-9 | Apply a default order when the ticket lacks detail | Missing bill before history gap. Template defect before template modification. Tier 1 before Tier 2 | Must | Live |
-| FR-10 | Record agent corrections | The tool's choice, the final value and the time are kept for every field a person accepts or changes. The demo page keeps the log until it is closed. Storing it in production is proposed | Should | Demo |
+| FR-10 | Log each decision | Team, issue type, urgency, confidence and reason are listed for every ticket and can be downloaded. The demo page does not store it after closing | Should | Demo |
 | FR-11 | Label how sure each field is | Team and issue type show High, Medium or Low (section 9.5). Priority shows Rule, and product shows Record when it comes from the customer record | Should | Demo |
-| FR-12 | Let a person accept or change each field | Changing the issue type also updates the team, because the team is a fixed lookup | Should | Demo |
+| FR-12 | Record agent corrections | Original and final team are stored for every changed ticket | Should | Proposed |
 
 ## 6. Non-functional requirements
 

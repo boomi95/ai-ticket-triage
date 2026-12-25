@@ -29,7 +29,7 @@ tbody tr:hover{background:#f3f8fb}td button{border:0;background:none;padding:0;c
 .desk{display:grid;grid-template-columns:270px minmax(330px,1fr) 372px 50px;flex:1;min-height:520px}
 .props{background:var(--pale);border-right:1px solid var(--line);padding:16px 18px;overflow:auto}
 .f{margin-bottom:14px}.f>label,.f>b{display:flex;justify-content:space-between;font-weight:600;margin-bottom:4px}.box{border:1px solid var(--line);border-radius:5px;background:#fff;padding:7px 10px;min-height:36px;overflow-wrap:anywhere}
-.box.empty{color:#66727a}.f>b{align-items:center;gap:6px}.act{display:flex;gap:6px;align-items:center;margin-top:5px;font-size:12px}.act button,.act select{border:1px solid var(--line);background:#fff;border-radius:4px;padding:3px 9px}.act select{width:100%;min-width:0}.act .fine{font-size:12px;flex:1;min-width:0}.box.changed{border-color:var(--blue);background:#f1f7fc}.all{width:100%}.ai{font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;white-space:nowrap}.High{color:#14522f;background:#dff1e6}.Medium{color:#7a4700;background:#fdebc8}.Low{color:var(--red);background:#fdeceb}.Rule,.Record{color:#49545c;background:#e6e9eb}
+.box.empty{color:#66727a}.f>b{align-items:center;gap:6px}.ai{font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;white-space:nowrap}.High{color:#14522f;background:#dff1e6}.Medium{color:#7a4700;background:#fdebc8}.Low{color:var(--red);background:#fdeceb}.Rule,.Record{color:#49545c;background:#e6e9eb}
 .player{display:flex;align-items:center;gap:10px;background:#12343a;color:#fff;padding:9px 16px;flex-wrap:wrap}.player p{margin:0;flex:1;min-width:220px;font-weight:600}.player button{border:1px solid #6d9094;background:none;color:#fff;border-radius:5px;padding:5px 13px}.player .n{color:#b9cdd0;font-weight:400;margin-right:8px}#view.desk-on{display:flex;flex-direction:column}#view.desk-on .crumb,#view.desk-on .player{flex:none}
 .conv{display:flex;flex-direction:column;min-width:0;min-height:0}.conv h2{font-size:17px;margin:0;padding:13px 18px 2px}.conv>.sub{margin:0;padding:0 18px 11px;color:var(--soft);font-size:13px;border-bottom:1px solid var(--line)}
 .msgs{flex:1;overflow:auto;padding:16px 18px}.msg{display:grid;grid-template-columns:36px 1fr;gap:12px;margin-bottom:18px}
@@ -68,7 +68,7 @@ const title = k => k ? DATA.books[k].title : "Not clear", pct = x => Math.round(
 const urgent = u => `<span class="pill ${u === "High" ? "hi" : "no"}">${u}</span>`;
 const tickets = DATA.results.slice(), state = {}, open = [];
 const get = id => tickets.find(t => t.id === id);
-const st = id => state[id] = state[id] || { solved: false, before: false, panel: "how", mode: "reply", draft: "", msgs: [], review: {}, editing: "" };
+const st = id => state[id] = state[id] || { solved: false, before: false, panel: "how", mode: "reply", draft: "", msgs: [] };
 let at = "", team = "", own = 0, play = null;
 
 // Labels. The cut-offs were chosen on the 64 past tickets, not on the test tickets.
@@ -80,12 +80,7 @@ function labels(r) {
 }
 const LABEL_HELP = { High: "High: a clear match", Medium: "Medium: likely, worth a quick look", Low: "Low: please check this", Rule: "Set by a fixed rule", Record: "Taken from the customer record" };
 const FIELDS = { assign_to: "Assignee group", product: "Product", disposition: "Issue type", urgency: "Priority" };
-const TEAMS = [...new Set(Object.values(DATA.books).map(b => b.group))].sort();
-const PRODUCTS = [...new Set(Object.values(DATA.customers).map(c => c.data_product).filter(Boolean)), "Tariff"];
-const choices = { assign_to: TEAMS, product: PRODUCTS, disposition: DATA.keys, urgency: ["Normal", "High"] };
-const show = (f, v) => f === "disposition" ? title(v) : v;
-const final = (r, f) => { const x = st(r.id).review[f]; return x ? x.value : r[f]; };
-function decide(r, f, value) { st(r.id).review[f] = { value, changed: value !== r[f], at: new Date() }; }
+const show = (r, f) => f === "disposition" ? title(r[f]) : r[f];
 
 document.querySelectorAll(".rail button").forEach(b => { b.innerHTML = svg(b.dataset.go); b.onclick = () => go(b.dataset.go); });
 
@@ -107,11 +102,11 @@ $("tabs").onclick = e => {
 };
 
 function views() {
-  const teams = [...new Set(tickets.map(t => final(t, "assign_to")))].sort(), shown = tickets.filter(t => !team || final(t, "assign_to") === team);
+  const teams = [...new Set(tickets.map(t => t.assign_to))].sort(), shown = tickets.filter(t => !team || t.assign_to === team);
   $("view").innerHTML = `<div class="page"><h1>Tickets</h1><p class="lead">Customers left product, issue type and priority blank on every ticket. The tool filled in what you see here. Open one and click Play to see how.</p>
-    <div class="filters">${["", ...teams].map(t => `<button data-team="${esc(t)}" aria-pressed="${t === team}">${esc(t || "All teams")} (${tickets.filter(x => !t || final(x, "assign_to") === t).length})</button>`).join("")}</div>
+    <div class="filters">${["", ...teams].map(t => `<button data-team="${esc(t)}" aria-pressed="${t === team}">${esc(t || "All teams")} (${tickets.filter(x => !t || x.assign_to === t).length})</button>`).join("")}</div>
     <table><thead><tr><th>Status</th><th>Subject</th><th class="opt">Customer</th><th>Team</th><th class="opt">Issue type</th><th>Urgency</th></tr></thead><tbody>
-    ${shown.map(t => `<tr><td><span class="pill ${st(t.id).solved ? "solved" : "open"}">${st(t.id).solved ? "Solved" : "Open"}</span></td><td><button data-id="${t.id}">${esc(t.subject)}</button></td><td class="opt">${esc(t.company)}</td><td>${esc(final(t, "assign_to"))}</td><td class="opt">${esc(title(final(t, "disposition")))}</td><td>${urgent(final(t, "urgency"))}</td></tr>`).join("")}</tbody></table></div>`;
+    ${shown.map(t => `<tr><td><span class="pill ${st(t.id).solved ? "solved" : "open"}">${st(t.id).solved ? "Solved" : "Open"}</span></td><td><button data-id="${t.id}">${esc(t.subject)}</button></td><td class="opt">${esc(t.company)}</td><td>${esc(t.assign_to)}</td><td class="opt">${esc(title(t.disposition))}</td><td>${urgent(t.urgency)}</td></tr>`).join("")}</tbody></table></div>`;
   $("view").querySelectorAll("[data-id]").forEach(b => b.onclick = () => go(b.dataset.id));
   $("view").querySelectorAll("[data-team]").forEach(b => b.onclick = () => { team = b.dataset.team; views(); });
 }
@@ -127,22 +122,19 @@ function results() {
   $("view").querySelectorAll("[data-id]").forEach(b => b.onclick = () => go(b.dataset.id));
 }
 
-const when = d => d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const reason = t => `${t.by_default ? "Not clear, so the default order was used" : "Best match"}. ${t.reasons.length ? `Urgent: ${t.reasons.join("; ")}` : "No urgent words"}`;
 function log() {
-  const rows = tickets.map(t => {
-    const done = Object.entries(st(t.id).review), changed = done.filter(([, x]) => x.changed);
-    return { t, done, changed, last: done.length ? new Date(Math.max(...done.map(([, x]) => x.at))) : null };
-  }).sort((a, b) => (b.last || 0) - (a.last || 0));
-  const all = rows.flatMap(x => x.done), fixed = all.filter(([, x]) => x.changed).length;
-  $("view").innerHTML = `<div class="page"><h1>Decision log</h1><p class="lead">What the tool chose for each ticket, and what a person did with it. Accept or change a field on any ticket and it appears here. The log is cleared when you close the page.</p>
-    <div class="tiles"><div><b>${rows.filter(x => x.done.length).length} of ${rows.length}</b>Tickets reviewed</div><div><b>${all.length - fixed}</b>Fields accepted</div><div><b>${fixed}</b>Fields changed</div></div>
+  const low = tickets.filter(t => labels(t).assign_to === "Low" || labels(t).disposition === "Low").length;
+  const badge = (t, f) => `<span class="ai ${labels(t)[f]}">${labels(t)[f]}</span>`;
+  $("view").innerHTML = `<div class="page"><h1>Decision log</h1><p class="lead">What the tool chose for each ticket, how sure it was, and why. A ticket you add appears at the top, and is cleared when you close the page.</p>
+    <div class="tiles"><div><b>${tickets.length}</b>Decisions logged</div><div><b>${tickets.filter(t => t.by_default).length}</b>Used the default order</div><div><b>${low}</b>Marked Low, worth a check</div></div>
     <p><button class="btn" id="csv">Download log (CSV)</button></p>
-    <table><thead><tr><th>Subject</th><th>Tool chose</th><th class="opt">Sure of team</th><th class="opt">How</th><th>Person</th><th class="opt">Time</th></tr></thead><tbody>${rows.map(({ t, done, changed, last }) => `<tr><td><button data-id="${t.id}">${esc(t.subject)}</button></td><td>${esc(title(t.disposition))}, ${esc(t.assign_to)}, ${t.urgency}</td><td class="opt">${pct(t.confidence)} <span class="ai ${labels(t).assign_to}">${labels(t).assign_to}</span></td><td class="opt">${t.by_default ? "Default order" : "Best match"}</td><td>${changed.length ? changed.map(([f, x]) => `<b>${FIELDS[f]}:</b> ${esc(show(f, t[f]))} changed to ${esc(show(f, x.value))}`).join("<br>") + (done.length > changed.length ? `<br>Accepted ${done.length - changed.length} more` : "") : done.length ? `Accepted ${done.length} of 4 fields` : '<span class="fine">Not reviewed</span>'}</td><td class="opt">${last ? when(last) : ""}</td></tr>`).join("")}</tbody></table></div>`;
+    <table><thead><tr><th>Subject</th><th>Team</th><th>Issue type</th><th class="opt">Urgency</th><th class="opt">Sure of team</th><th class="opt">Why</th></tr></thead><tbody>${tickets.map(t => `<tr><td><button data-id="${t.id}">${esc(t.subject)}</button></td><td>${esc(t.assign_to)} ${badge(t, "assign_to")}</td><td>${esc(title(t.disposition))} ${badge(t, "disposition")}</td><td class="opt">${urgent(t.urgency)}</td><td class="opt">${pct(t.confidence)}</td><td class="opt">${esc(reason(t))}</td></tr>`).join("")}</tbody></table></div>`;
   $("view").querySelectorAll("[data-id]").forEach(b => b.onclick = () => go(b.dataset.id));
   $("csv").onclick = () => {
     const cell = v => { v = String(v); return `"${(/^[=+\-@]/.test(v) ? "'" + v : v).replace(/"/g, '""')}"`; };
-    const lines = [["Ticket", "Subject", "Field", "Tool chose", "Label", "Final", "Person", "Time"]];
-    rows.forEach(({ t }) => Object.keys(FIELDS).forEach(f => { const x = st(t.id).review[f]; lines.push([t.id, t.subject, FIELDS[f], show(f, t[f]), labels(t)[f], show(f, final(t, f)), x ? x.changed ? "Changed" : "Accepted" : "Not reviewed", x ? x.at.toISOString() : ""]); }));
+    const lines = [["Ticket", "Subject", "Team", "Team label", "Issue type", "Issue type label", "Product", "Urgency", "Sure of team", "Why"],
+      ...tickets.map(t => [t.id, t.subject, t.assign_to, labels(t).assign_to, title(t.disposition), labels(t).disposition, t.product, t.urgency, pct(t.confidence), reason(t)])];
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.map(l => l.map(cell).join(",")).join("\r\n")], { type: "text/csv" }));
     a.download = "decision-log.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -162,13 +154,9 @@ function compose() {
 }
 
 const blank = f => `<div class="f"><b>${FIELDS[f]}</b><div class="box ${f === "assign_to" ? "" : "empty"}">${f === "assign_to" ? "Level 0" : "Blank"}</div></div>`;
-function field(r, f, review) {
-  const s = st(r.id), x = s.review[f], l = labels(r)[f];
-  const act = !review ? "" : s.editing === f
-    ? `<select data-pick="${f}" aria-label="New ${FIELDS[f].toLowerCase()}">${choices[f].map(v => `<option value="${esc(v)}" ${v === final(r, f) ? "selected" : ""}>${esc(show(f, v))}</option>`).join("")}</select><button data-save="${f}">Save</button>`
-    : x ? `<span class="fine">${x.changed ? `Changed from ${esc(show(f, r[f]))}` : "Accepted"}</span><button data-undo="${f}" aria-label="Undo ${FIELDS[f].toLowerCase()}">Undo</button>`
-    : `<button data-ok="${f}" aria-label="Accept ${FIELDS[f].toLowerCase()}">Accept</button><button data-edit="${f}" aria-label="Change ${FIELDS[f].toLowerCase()}">Change</button>`;
-  return `<div class="f"><b>${FIELDS[f]}<span class="ai ${l}" title="${LABEL_HELP[l]}">${l}</span></b><div class="box ${x && x.changed ? "changed" : ""}">${esc(show(f, final(r, f)))}</div>${act ? `<div class="act">${act}</div>` : ""}</div>`;
+function field(r, f) {
+  const l = labels(r)[f];
+  return `<div class="f"><b>${FIELDS[f]}<span class="ai ${l}" title="${LABEL_HELP[l]}">${l}</span></b><div class="box">${esc(show(r, f))}</div></div>`;
 }
 const initials = s => s.split(" ").slice(0, 2).map(w => w[0]).join("");
 const msg = (cls, av, who, how, body, internal) => `<div class="msg"><div class="av ${cls}">${esc(av)}</div><div class="${internal ? "internal" : ""}"><p class="who"><b>${esc(who)}</b> <span>${how}</span></p>${body}</div></div>`;
@@ -181,7 +169,7 @@ const captions = [
   r => r.by_default ? "Not clear enough, so the agreed default order picks the issue type." : `${pct(r.confidence)} sure of the team, above the ${pct(DATA.clear_from)} limit. The best match is used.`,
   r => `A fixed rule sends it to ${r.assign_to}.`,
   r => `Urgency is ${r.urgency}, from the words in the description only.`,
-  () => "The internal note and Slack message are ready. A person can now accept or change each field.",
+  () => "The internal note and Slack message are ready. The team can start on the ticket.",
 ];
 function stop() { if (play) { clearTimeout(play.timer); play = null; } }
 function step(n) {
@@ -200,8 +188,7 @@ function desk(r) {
       <div class="switch" role="group" aria-label="Compare"><button data-before="1" data-key="b1" aria-pressed="${n === 0}">As it arrived</button><button data-before="" data-key="b2" aria-pressed="${on}">After AI triage</button></div></div>
     ${play ? `<div class="player"><p role="status"><span class="n">${n + 1} of ${LAST + 1}</span>${esc(captions[n](r))}</p>${on ? "" : `<button id="pause" data-key="pause">${play.paused ? "Continue" : "Pause"}</button><button id="next" data-key="next">Next</button>`}<button id="end" data-key="end">Close</button></div>` : ""}
     <div class="desk"><div class="props"><div class="f"><b>Requester</b><div class="box">${esc(r.requester)}</div></div>
-      ${Object.keys(FIELDS).map(f => n >= SHOWN_AT[f] ? field(r, f, on && r.disposition) : blank(f)).join("")}
-      ${on && r.disposition && Object.keys(FIELDS).some(f => !s.review[f]) ? '<button class="btn all" id="all" data-key="all">Accept all</button>' : ""}</div>
+      ${Object.keys(FIELDS).map(f => n >= SHOWN_AT[f] ? field(r, f) : blank(f)).join("")}</div>
     <div class="conv"><h2>${esc(r.subject)}</h2><p class="sub">Via email</p><div class="msgs">
       ${msg("", initials(r.company), r.requester, "to Support", `<p>${esc(r.description)}</p>`)}
       ${on ? msg("bot", "AI", "Triage bot", "Internal note", note, true) : ""}
@@ -211,25 +198,15 @@ function desk(r) {
       <div class="bar"><button class="btn" id="macro" ${b ? "" : "disabled"}>Apply macro: ask for details</button><span><button class="btn" id="send">Send</button> <button class="btn dark" id="solve">${s.solved ? "Reopen" : "Submit as solved"}</button></span></div></div>
     <aside class="side">${panels[play ? "how" : s.panel](r, b, on, n)}</aside>
     <div class="icons" role="group" aria-label="Side panel">${[["how", "how", "How it was decided"], ["customer", "user", "Customer"], ["book", "book", "Playbook"], ["slack", "chat", "Slack message"]].map(([p, i, t]) => `<button data-panel="${p}" title="${t}" aria-label="${t}" data-key="p${p}" aria-pressed="${(play ? "how" : s.panel) === p}">${svg(i)}</button>`).join("")}</div></div>`;
-  const redo = () => desk(r), each = (q, fn) => v.querySelectorAll(q).forEach(fn);
+  const redo = () => desk(r);
   [".props", ".side"].forEach((q, i) => v.querySelector(q).scrollTop = tops[i]);
   if (play && n > 0) { const x = v.querySelector(".side"); x.scrollTop = x.scrollHeight; }
   if (held) (v.querySelector(`[data-key="${held}"]`) || $("end") || $("play")).focus();
-  $("play").onclick = () => { stop(); s.editing = ""; s.before = false; play = { n: 0, paused: false }; step(0); };
+  $("play").onclick = () => { stop(); s.before = false; play = { n: 0, paused: false }; step(0); };
   if (play) {
     $("end").onclick = () => { stop(); redo(); };
     if (!on) { $("next").onclick = () => step(n + 1); $("pause").onclick = () => { play.paused = !play.paused; step(n); }; }
   }
-  each("[data-ok]", x => x.onclick = () => { decide(r, x.dataset.ok, r[x.dataset.ok]); redo(); });
-  each("[data-edit]", x => x.onclick = () => { s.editing = x.dataset.edit; redo(); v.querySelector("[data-pick]").focus(); });
-  each("[data-undo]", x => x.onclick = () => { delete s.review[x.dataset.undo]; redo(); });
-  each("[data-save]", x => x.onclick = () => {
-    const f = x.dataset.save, value = v.querySelector("[data-pick]").value;
-    decide(r, f, value); s.editing = "";
-    if (f === "disposition") decide(r, "assign_to", DATA.books[value].group); // the team always follows the issue type
-    redo();
-  });
-  if ($("all")) $("all").onclick = () => { Object.keys(FIELDS).forEach(f => s.review[f] || decide(r, f, r[f])); s.editing = ""; redo(); };
   v.querySelectorAll("[data-before]").forEach(x => x.onclick = () => { stop(); s.before = !!x.dataset.before; redo(); });
   v.querySelectorAll("[data-panel]").forEach(x => x.onclick = () => { stop(); s.panel = x.dataset.panel; redo(); });
   $("draft").oninput = e => s.draft = e.target.value;
