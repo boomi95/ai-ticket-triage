@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI ticket triage</title><style>
+*{box-sizing:border-box}
+:root{--ink:#14213d;--soft:#55646f;--line:#d8e0e3;--bg:#f3f6f7;--teal:#0e7c7b;--blue:#2f62d9;--red:#b3263e;--amber:#8f4e00}
+body{margin:0;font:15px/1.5 Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #7fa6ff;outline-offset:1px}
+header{background:var(--ink);color:#fff;padding:14px 24px;display:flex;gap:8px 28px;align-items:center;flex-wrap:wrap}
+h1{font-size:19px;margin:0}header p{margin:0;color:#c6d2e2;font-size:14px}
+.score{margin-left:auto;display:flex;gap:22px;font-size:14px;color:#c6d2e2;flex-wrap:wrap}.score b{color:#fff;font-size:16px;margin-right:4px}
+main{display:grid;grid-template-columns:300px minmax(300px,1fr) minmax(380px,1.25fr);height:calc(100vh - 60px);min-height:640px}
+section{overflow:auto;padding:18px 20px;border-right:1px solid var(--line)}
+.queue{padding:0;background:#fff}.bar{position:sticky;top:0;background:#fff;padding:14px 16px;border-bottom:1px solid var(--line);display:flex;gap:8px}
+.bar select{flex:1;min-width:0;padding:7px;border:1px solid var(--line);border-radius:7px;background:#fff}
+.main{background:var(--teal);color:#fff;border:0;border-radius:7px;padding:8px 14px;font-weight:600;cursor:pointer}
+.row{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-left:4px solid transparent;padding:10px 14px;cursor:pointer}
+.row:hover{background:#f6f9f9}.row[aria-current=true]{background:#e6f3f2;border-left-color:var(--teal)}
+.row b{display:block}.row span{font-size:13px;color:var(--soft)}.row em{font-style:normal;font-weight:600;color:var(--red)}
+h2{font-size:14px;margin:0 0 10px;color:var(--soft);font-weight:600}h3{font-size:20px;line-height:1.3;margin:0 0 2px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:18px}
+.meta{color:var(--soft);font-size:14px;margin:0 0 12px}.blank{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.blank span{border:1px dashed #c98a94;color:var(--red);border-radius:6px;padding:2px 9px;font-size:13px}
+dl{display:grid;grid-template-columns:92px 1fr;gap:7px 10px;margin:0}dt{color:var(--soft)}dd{margin:0;font-weight:600}
+.note{border-left:5px solid #e3b341;background:#fffaf0}.high{color:var(--red)}
+.slack{font:13px/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;margin:0}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600}ol{margin:8px 0;padding-left:20px}
+.step{position:relative;padding:0 0 20px 40px}.step::before{content:attr(data-n);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--c,var(--ink));color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+.step:not(:last-of-type)::after{content:"";position:absolute;left:12px;top:30px;bottom:4px;width:2px;background:var(--line)}
+.step h4{margin:0 0 6px;font-size:16px;line-height:26px}.step p{margin:0 0 6px}.ai{--c:var(--blue)}.rule{--c:var(--teal)}
+.kind{font-size:12px;font-weight:600;color:var(--c);border:1px solid var(--c);border-radius:5px;padding:1px 7px;margin-left:8px;vertical-align:1px}
+.fit{display:grid;grid-template-columns:minmax(110px,170px) 1fr 40px;gap:10px;align-items:center;font-size:14px;margin:5px 0}
+.track{height:10px;background:#e6ebee;border-radius:5px;position:relative}.track i{display:block;height:100%;border-radius:5px;background:var(--blue)}
+.gate .track{margin:8px 0 30px;height:12px}.gate i{background:var(--teal)}.gate.low i{background:#d58a1f}
+.mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}.mark span{position:absolute;top:21px;left:-14px;font-size:12px;white-space:nowrap;color:var(--soft)}
+pre{background:var(--ink);color:#dbe6f3;border-radius:9px;padding:12px 14px;font:13px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0}
+.check{border-radius:9px;padding:10px 14px;font-weight:600}.yes{background:#e2f4ea;color:#17603a}.no{background:#fdeaed;color:var(--red)}
+label{display:block;font-weight:600;margin:12px 0 4px}form input,form textarea,form select{width:100%;padding:9px;border:1px solid #b8c4ca;border-radius:7px;background:#fff}form textarea{min-height:120px;resize:vertical}
+form .main{margin-top:14px}.fine{font-size:13px;color:var(--soft)}
+@media(max-width:1080px){main{grid-template-columns:260px 1fr;height:auto}.trace{grid-column:1/-1}.queue{max-height:80vh}}
+@media(max-width:700px){main{display:block}.queue{max-height:280px;border-bottom:1px solid var(--line)}section{border-right:0;padding:16px}.queue{padding:0}.score{margin-left:0}}
+</style></head><body>
+<header><div><h1>AI ticket triage</h1><p>Rebuilt demo. All tickets and customers are made up.</p></div><div class="score" id="score"></div></header>
+<main><section class="queue" aria-label="Ticket queue"><div class="bar"><select id="team" aria-label="Show tickets for"></select><button class="main" id="new">Try your own</button></div><div id="list"></div></section>
+<section id="ticket" aria-label="Ticket and note"></section><section class="trace" id="trace" aria-label="How it was decided"></section></main>
+<script>const DATA = /*DATA*/null;</script>
+<script>/*ENGINE*/</script>
+<script>
+const engine = Triage(DATA), $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const title = k => k ? DATA.books[k].title : "Not clear", pct = x => Math.round(x * 100) + "%";
+let current = DATA.results.find(r => !r.by_default) || DATA.results[0], filter = "";
+
+$("score").innerHTML = Object.entries(DATA.scores).slice(0, 3).map(([k, v]) => `<span><b>${esc(v)}</b>${esc(k)}</span>`).join("");
+$("team").innerHTML = `<option value="">All ${DATA.results.length} tickets</option>` +
+  [...new Set(DATA.results.map(r => r.assign_to))].sort().map(t => `<option>${esc(t)}</option>`).join("");
+$("team").onchange = e => { filter = e.target.value; list(); };
+$("new").onclick = form;
+
+function list() {
+  $("list").innerHTML = DATA.results.filter(r => !filter || r.assign_to === filter).map(r =>
+    `<button class="row" data-id="${r.id}" aria-current="${r === current}"><b>${esc(r.subject)}</b><span>${r.id}, ${esc(r.assign_to)}${r.urgency === "High" ? ", <em>High</em>" : ""}</span></button>`).join("");
+}
+$("list").onclick = e => {
+  const b = e.target.closest(".row"); if (!b) return;
+  show(DATA.results.find(r => r.id === b.dataset.id));
+};
+
+function show(r) {
+  current = r; list();
+  const b = DATA.books[r.disposition];
+  $("ticket").innerHTML = `<h2>What the customer sent</h2><div class="card"><h3>${esc(r.subject)}</h3><p class="meta">${esc(r.id)}, ${esc(r.company)}</p><p style="margin:0">${esc(r.description)}</p>
+    <div class="blank"><span>Product: blank</span><span>Issue type: blank</span><span>Priority: blank</span></div></div>
+    <h2>What the team sees in Zendesk</h2><div class="card note"><dl><dt>Product</dt><dd>${esc(r.product)}</dd>
+    <dt>Urgency</dt><dd class="${r.urgency === "High" ? "high" : ""}">${r.urgency}</dd><dt>Issue</dt><dd>${esc(r.summary)}</dd>
+    <dt>Issue type</dt><dd>${esc(title(r.disposition))}</dd><dt>Assign to</dt><dd>${esc(r.assign_to)}</dd></dl>
+    ${b ? `<details><summary>Steps from the playbook</summary><ol>${b.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>Ask for: ${esc(b.ask)}</details>` : ""}</div>
+    <h2>What goes to Slack</h2><div class="card"><p class="slack">[${r.urgency}] ${esc(r.id)} | ${esc(r.product)} | ${esc(title(r.disposition))} | ${esc(r.summary)} | Assign to: ${esc(r.assign_to)}</p></div>`;
+  trace(r, b);
+}
+
+function trace(r, b) {
+  const a = r.answer, own = !r.correct_disposition, low = a.confidence < DATA.clear_from;
+  const top = a.scores && a.scores.length ? a.scores[0][1] : 1;
+  const fits = a.scores ? (a.scores.map(([k, v]) => `<div class="fit"><span>${esc(title(k))}</span><div class="track"><i style="width:${Math.max(2, v / top * 100)}%"></i></div><span>${v.toFixed(2)}</span></div>`).join("") || "<p>No playbook shares any word with this ticket.</p>") : "";
+  const json = JSON.stringify({ disposition: a.disposition, confidence: +a.confidence.toFixed(2), possible: a.possible, summary: a.summary, urgent_reason: a.urgent_reason }, null, 2);
+  const why = !r.disposition ? "The answer could not be read, so Level 0 assigns this ticket by hand."
+    : !r.by_default ? `Clear enough. The best match is used: <b>${esc(title(r.disposition))}</b>.`
+    : `${low ? "Not clear enough" : "The best match does not fit this customer's product"}. The default order is used: <b>${esc(title(r.disposition))}</b> comes first among the possible issues.`;
+  const ok = !own && r.disposition === r.correct_disposition, team = !own && DATA.books[r.correct_disposition].group === r.assign_to;
+  const engineName = own ? "offline word matching" : DATA.mode;
+  $("trace").innerHTML = `<h2>How it was decided</h2>
+  <div class="step" data-n="1"><h4>Ticket and customer record</h4><p>${esc(r.company)} uses <b>${esc((DATA.customers[r.requester] || {}).data_product || (DATA.customers[r.requester] ? "Tariff only" : "an unknown product"))}</b>.</p></div>
+  <div class="step ai" data-n="2"><h4>Match with the 16 playbooks<span class="kind">Reads</span></h4><p class="fine">Engine: ${esc(engineName)}</p>${fits}
+    <details><summary>Answer passed to the rules</summary><pre>${esc(json)}</pre></details></div>
+  <div class="step rule" data-n="3"><h4>Is it sure enough of the team?<span class="kind">Rule</span></h4><div class="gate ${low ? "low" : ""}"><b>${pct(a.confidence)}</b>
+    <div class="track"><i style="width:${pct(a.confidence)}"></i><div class="mark" style="left:${pct(DATA.clear_from)}"><span>needs ${pct(DATA.clear_from)}</span></div></div></div><p>${why}</p></div>
+  <div class="step rule" data-n="4"><h4>Pick the team<span class="kind">Rule</span></h4><p>${esc(title(r.disposition))} belongs to <b>${esc(r.assign_to)}</b>.</p></div>
+  <div class="step rule" data-n="5"><h4>Set the urgency<span class="kind">Rule</span></h4><p><b class="${r.urgency === "High" ? "high" : ""}">${r.urgency}</b>${r.reasons.length ? ": " + esc(r.reasons.join("; ")) : ": no urgent words in the description"}.</p></div>
+  ${own ? "" : `<p class="check ${team ? "yes" : "no"}">${ok ? "Correct team and issue type" : team ? `Correct team, wrong issue type. Should be ${esc(title(r.correct_disposition))}` : `Wrong team. Should be ${esc(title(r.correct_disposition))}, ${esc(DATA.books[r.correct_disposition].group)}`}${r.urgency !== r.correct_urgency ? `. Urgency should be ${r.correct_urgency}` : ""}</p>`}`;
+}
+
+function form() {
+  current = null; list();
+  $("ticket").innerHTML = `<h2>Write a ticket as a customer</h2><form class="card"><label for="who" style="margin-top:0">Customer</label><select id="who">${Object.entries(DATA.customers).map(([k, c]) => `<option value="${esc(k)}">${esc(c.company)}: ${esc(c.data_product || "Tariff only")}</option>`).join("")}</select>
+    <label for="sub">Subject</label><input id="sub" required value="Usage looks wrong"><label for="des">Description</label><textarea id="des" required>The bill says 400 units but your file shows 4000. We are blocked on our month-end report.</textarea>
+    <button class="main">Sort this ticket</button><p class="fine">This runs in your browser with word matching, not an AI model. Nothing is sent anywhere.</p></form>`;
+  $("trace").innerHTML = `<h2>How it was decided</h2><p>Sort the ticket to see each step here.</p>`;
+  $("ticket").querySelector("form").onsubmit = e => {
+    e.preventDefault();
+    show(engine.run({ id: "Your ticket", requester: $("who").value, subject: $("sub").value.trim(), description: $("des").value.trim() }));
+  };
+}
+show(current);
+</script></body></html>

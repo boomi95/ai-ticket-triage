@@ -220,7 +220,7 @@ Three products are covered: a utility data feed, a utility data portal and a tar
 
 Settings were compared on the development set. Using the default order below 0.3 or 0.4 gave the same team accuracy (62 of 64). At 0.5 and above it was used more often and accuracy fell to 61. The threshold is 0.4.
 
-The routing and urgency rules also have nine automated checks in `test_rules.py`.
+The routing and urgency rules also have nine automated checks in `test_rules.py`. The demo page runs the same engine in the browser, and `test_page.js` confirms that both agree on all 34 test tickets.
 
 **Limits:** the tickets are synthetic, the sample is small, and the same author wrote the tickets and the playbooks. These numbers show that the logic works. They do not predict production accuracy and are unrelated to the 60% result. The Gemini path has been tested only with simulated replies, so it has no accuracy figure yet.
 

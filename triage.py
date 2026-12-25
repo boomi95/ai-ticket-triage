@@ -3,7 +3,7 @@
 python triage.py            -> free offline mode, no internet needed
 python triage.py --gemini   -> uses Google Gemini (needs GEMINI_API_KEY)
 """
-import csv, html, json, math, os, re, sys, time, urllib.error, urllib.request
+import csv, json, math, os, re, sys, time, urllib.error, urllib.request
 from collections import Counter
 from pathlib import Path
 
@@ -75,7 +75,8 @@ class OfflineEngine:
         same_group = sum(v for k, v in score.items() if self.group[k] == self.group[best])
         possible = [k for k, v in score.items() if total and v >= 0.75 * score[best]]
         return {"disposition": best, "confidence": same_group / total if total else 0.0,
-                "possible": possible, "summary": ticket["subject"], "urgent_reason": ""}
+                "possible": possible, "summary": ticket["subject"], "urgent_reason": "",
+                "scores": sorted(((k, v) for k, v in score.items() if v), key=lambda x: -x[1])[:3]}
 
 
 # ---------- 3. Gemini engine: same job, done by the AI model ----------
@@ -170,50 +171,22 @@ def triage(ticket, engine, playbooks, customers):
             "product": product, "urgency": level, "reasons": reasons,
             "summary": a["summary"], "disposition": key, "title": book["title"],
             "steps": book["steps"], "ask": book["ask"], "assign_to": book["group"],
-            "confidence": a["confidence"], "by_default": by_default}
+            "confidence": a["confidence"], "by_default": by_default, "answer": a}
 
 
 def slack_message(r):
     return f"[{r['urgency']}] {r['id']} | {r['product']} | {r['title']} | {r['summary']} | Assign to: {r['assign_to']}"
 
 
-def report(results, mode, scores):
-    e = html.escape
-    cards = ""
-    for r in results:
-        ok = r["disposition"] == r["correct_disposition"]
-        cards += f"""<article class="{'high' if r['urgency'] == 'High' else ''}">
-<div class="ticket"><h2>{e(r['id'])}: {e(r['subject'])}</h2><p class="who">{e(r['company'])}</p>
-<p>{e(r['description'])}</p>
-<p class="who">Product, issue type and priority: left blank by the customer</p></div>
-<div class="note"><h3>Internal note</h3><dl>
-<dt>Product</dt><dd>{e(r['product'])}</dd>
-<dt>Urgency</dt><dd><b>{r['urgency']}</b>{' (' + e('; '.join(r['reasons'])) + ')' if r['reasons'] else ''}</dd>
-<dt>Issue</dt><dd>{e(r['summary'])}</dd>
-<dt>Assign to</dt><dd><b class="group">{e(r['assign_to'])}</b></dd>
-<dt>Disposition</dt><dd>{e(r['title'])}, {r['confidence']:.0%} sure of the team</dd></dl>
-{'<p class="check">Not enough detail, so the default order was used</p>' if r['by_default'] else ''}
-<details><summary>What to do</summary><ol>{''.join('<li>' + e(s) + '</li>' for s in r['steps'])}</ol>
-<p>Ask for: {e(r['ask'])}</p></details>
-<p class="slack">Slack: {e(slack_message(r))}</p>
-<p class="{'ok' if ok else 'bad'}">{'Matches the correct answer' if ok else 'Wrong. Correct answer: ' + e(r['correct_title'])}</p>
-</div></article>"""
-    tiles = "".join(f"<div><b>{e(v)}</b><span>{e(k)}</span></div>" for k, v in scores.items())
-    page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>AI ticket triage demo</title><style>
-body{{font:16px/1.5 system-ui,sans-serif;margin:0;background:#f5f6f4;color:#1d2522}}
-main{{max-width:1000px;margin:auto;padding:32px 20px}}h1{{margin:0 0 8px;font-size:30px}}
-.tiles{{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}}.tiles div{{background:#fff;padding:14px 18px;border-radius:8px;flex:1 1 180px}}
-.tiles b{{display:block;font-size:24px}}.tiles span,.who{{color:#55625c;font-size:14px}}
-article{{display:grid;grid-template-columns:1fr 1.3fr;gap:24px;background:#fff;border-radius:8px;padding:20px;margin:16px 0}}
-@media(max-width:700px){{article{{grid-template-columns:1fr}}}}h2{{font-size:18px;margin:0}}h3{{font-size:15px;margin:0 0 8px}}
-.note{{background:#fff8e1;padding:14px 16px;border-radius:6px}}dl{{display:grid;grid-template-columns:96px 1fr;gap:4px 8px;margin:0}}
-dt{{color:#55625c}}dd{{margin:0}}.high dd b:not(.group){{color:#a32116}}.slack{{font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}}
-.check{{font-weight:600}}.ok{{color:#1b6b3a}}.bad{{color:#a32116;font-weight:600}}summary{{cursor:pointer;margin-top:8px}}
-</style></head><body><main><h1>AI ticket triage demo</h1>
-<p>Customers often leave the ticket fields blank, so tickets can land with the wrong team and wait there. This tool does the first sort: it matches the ticket to a one-page playbook, sets the urgency, picks the team, and writes the internal note and Slack message.
-Rebuilt with made-up tickets and customers to show the approach. Mode: {e(mode)}.</p>
-<div class="tiles">{tiles}</div>{cards}</main></body></html>"""
+def report(results, mode, scores, playbooks, customers, offline):
+    """Writes report.html: one page with the tickets, the decisions and the browser engine inside it."""
+    data = {"mode": mode, "scores": scores, "results": results, "customers": customers,
+            "books": {k: {x: b[x] for x in ("title", "group", "steps", "ask")} for k, b in playbooks.items()},
+            "keys": list(playbooks), "order": DEFAULT_ORDER, "clear_from": CLEAR_FROM,
+            "urgent": URGENT_WORDS, "stop": sorted(STOP), "weight": offline.weight, "docs": offline.docs}
+    page = (HERE / "page.html").read_text(encoding="utf-8")
+    page = page.replace("/*ENGINE*/", (HERE / "engine.js").read_text(encoding="utf-8"))
+    page = page.replace("/*DATA*/null", json.dumps(data).replace("<", "\\u003c"))
     (HERE / "report.html").write_text(page, encoding="utf-8")
 
 
@@ -221,7 +194,8 @@ def main():
     playbooks = load_playbooks()
     customers = json.loads((HERE / "data" / "customers.json").read_text(encoding="utf-8"))
     use_gemini = "--gemini" in sys.argv
-    engine = GeminiEngine(playbooks) if use_gemini else OfflineEngine(playbooks, read_csv("past_tickets.csv"))
+    offline = OfflineEngine(playbooks, read_csv("past_tickets.csv"))
+    engine = GeminiEngine(playbooks) if use_gemini else offline
     results = [triage(t, engine, playbooks, customers) for t in read_csv("test_tickets.csv")]
     for r in results:
         r["correct_title"] = playbooks[r["correct_disposition"]]["title"]
@@ -231,11 +205,11 @@ def main():
     urgent = sum(r["urgency"] == r["correct_urgency"] for r in results)
     team = [r["assign_to"] == playbooks[r["correct_disposition"]]["group"] for r in results]
     default = [ok for r, ok in zip(results, team) if r["by_default"]]
-    scores = {"Right team": f"{sum(team)} of {n}", "Right disposition": f"{right} of {n}",
+    scores = {"Right team": f"{sum(team)} of {n}", "Right issue type": f"{right} of {n}",
               "Right urgency": f"{urgent} of {n}", "Used the default order": f"{len(default)} of {n}",
               "Of those, right team": f"{sum(default)} of {len(default)}"}
     mode = f"Gemini ({MODEL})" if use_gemini else "offline word matching, no AI model"
-    report(results, mode, scores)
+    report(results, mode, scores, playbooks, customers, offline)
     print("\nMode:", mode)
     for k, v in scores.items():
         print(f"{k}: {v}")

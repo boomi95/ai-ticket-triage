@@ -72,7 +72,9 @@ docs/BRD.md                          Requirements, design, metrics, rollout
 n8n/ticket-triage-workflow.json      Importable n8n workflow
 triage.py                            Command-line version: baseline and Gemini engines
 playbooks/                           16 disposition guides used to ground the model
+page.html, engine.js                 Demo page, and the same baseline engine in JavaScript
 test_rules.py                        Automated checks for the routing and urgency rules
+test_page.js                         Checks that the page and triage.py agree on every test ticket
 data/                                Synthetic customers, tuning tickets, test tickets
 run.bat                              One-click run on Windows
 ```
@@ -85,7 +87,7 @@ run.bat                              One-click run on Windows
 python triage.py
 ```
 
-On Windows, double-click `run.bat`. The output is `report.html`, with every ticket, note and score.
+On Windows, double-click `run.bat`. The output is `report.html`: a ticket queue, the note for each ticket, and each step of the decision. **Try your own** sorts a ticket you type, in the browser, with the baseline engine.
 
 **Gemini engine**
 
@@ -108,6 +110,7 @@ To write to real systems, connect your accounts, enable the last two steps and a
 |---|---|
 | Baseline engine | Tested on the 34-ticket set |
 | Routing and urgency rules | Nine automated checks: `python -m unittest` |
+| Demo page | Same result as `triage.py` on all 34 test tickets: `node test_page.js` |
 | n8n workflow | Imported and executed in n8n with a simulated Gemini reply |
 | Gemini engine | Request, retry and fallback tested with simulated replies. Not yet scored with the live model |
 | Zendesk and Slack steps | Configured but disabled. Not tested |
