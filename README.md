@@ -11,9 +11,11 @@ LLM-based classification and routing for support tickets, built on n8n, Gemini, 
 | **Result in the original** | About 60% of tickets reached the right team without reassignment |
 | **Full specification** | [Business Requirements Document](docs/BRD.md) |
 
-## The problem in one picture
+## The demo
 
 ![Demo page: ticket fields with confidence labels, the internal note and the five decision steps](docs/images/demo.png)
+
+## The problem in one picture
 
 ![Current process and where it fails](docs/images/current-process.png)
 
