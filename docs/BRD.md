@@ -80,7 +80,7 @@ The solution is an event-driven workflow in n8n. It gives the ticket, the custom
 | FR-5 | Explain a High urgency | The note shows the words or impact that triggered it | Should | Demo |
 | FR-6 | Write an internal note in Zendesk | Contains product, urgency, one-line issue and disposition. Never visible to the customer | Must | Live |
 | FR-7 | Post the same summary to Slack | One message per ticket | Should | Live |
-| FR-8 | Map the disposition to an owning team | Each disposition has exactly one team | Must | Live |
+| FR-8 | Assign the ticket to the owning team | Each disposition has exactly one team. The workflow sets it in Zendesk through n8n | Must | Live. The demo shows the team, but does not change a real ticket |
 | FR-9 | Apply a default order when the ticket lacks detail | Missing bill before history gap. Template defect before template modification. Tier 1 before Tier 2 | Must | Live |
 | FR-10 | Log each decision | Team, issue type, urgency, confidence and reason are listed for every ticket and can be downloaded. The demo page does not store it after closing | Should | Demo |
 | FR-11 | Label how sure each field is | Team and issue type show High, Medium or Low (section 9.5). Priority shows Rule, and product shows Record when it comes from the customer record | Should | Demo |
@@ -105,7 +105,7 @@ The solution is an event-driven workflow in n8n. It gives the ticket, the custom
 
 ![Solution architecture: Zendesk ticket, playbooks and customer context go to Gemini, then routing rules, then a Zendesk note and a Slack message](images/solution-architecture.png)
 
-The original ran as playbook document, Gemini, Zendesk and Slack in n8n, with the same default order. The numeric threshold that decides when to use that order was added in the demo.
+The original ran as playbook document, Gemini, Zendesk and Slack in n8n, with the same default order. Zendesk was connected to n8n, so the workflow assigned the team in the ticket itself. The numeric threshold that decides when to use that order was added in the demo.
 
 ### 7.2 Division of work between model and rules
 

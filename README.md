@@ -36,13 +36,13 @@ sequenceDiagram
     N->>G: Prompt with response schema
     G-->>N: disposition, confidence, possible, summary, urgent_reason
     N->>N: Apply default order, team mapping and urgency rules
-    N->>Z: Internal note with the owning team
+    N->>Z: Assign the owning team and add an internal note
     N->>S: One-line summary
 ```
 
 </details>
 
-In this repository a manual trigger with a sample ticket replaces the Zendesk trigger, and the Zendesk and Slack steps are disabled.
+In this repository a manual trigger with a sample ticket replaces the Zendesk trigger, and the Zendesk and Slack steps are disabled. In the original, the workflow also assigned the team in Zendesk. Here the Zendesk step only writes the note.
 
 ## Design decisions
 
